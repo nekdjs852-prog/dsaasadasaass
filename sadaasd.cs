@@ -313,4 +313,25 @@ class Program
         a = b;
         b = t;
     }
+<<<<<<< HEAD
+=======
+    static void Swap(ref int a, ref int b)
+    {
+        int t = a;
+        a = b;
+        b = t;
+    }
+    static void Swap(ref int a, ref int b)
+    {
+        int t = a;
+        a = b;
+        b = t;
+    }
+    static void Swap(ref int a, ref int b)
+    {
+        int t = a;
+        a = b;
+        b = t;
+    }
+>>>>>>> chmo
 }

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aesthetic Space</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+        
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #050505;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .glass-card {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 48px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(0px) scale(1.02);
+            box-shadow: 0 15px 45px 0 rgba(147, 112, 219, 0.2);
+            border: 1px solid rgba(147, 112, 219, 0.3);
+        }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        h1 {
+            font-weight: 600;
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        p {
+            font-weight: 300;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #a0a0a0;
+            margin-bottom: 32px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: rgba(147, 112, 219, 0.6);
+            border-color: rgba(147, 112, 219, 0.8);
+            box-shadow: 0 0 20px rgba(147, 112, 219, 0.4);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container">
+        <canvas id="particles"></canvas>
+    </div>
+
+    <div class="glass-card">
+        <h1>Welcome to the Void</h1>
+        <p>A tranquil, aesthetic space crafted purely at my discretion. Enjoy the smooth particles and glassmorphism design.</p>
+        <button class="btn" onclick="burst()">Interact</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        class Particle {
+            constructor(x, y, dx, dy, size, color) {
+                this.x = x;
+                this.y = y;
+                this.dx = dx;
+                this.dy = dy;
+                this.size = size;
+                this.color = color;
+                this.baseSize = size;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                
+                // Add a subtle glow
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = this.color;
+            }
+            update() {
+                if (this.x < 0 || this.x > width) this.dx = -this.dx;
+                if (this.y < 0 || this.y > height) this.dy = -this.dy;
+                
+                this.x += this.dx;
+                this.y += this.dy;
+
+                // Mouse interaction
+                let dist = Math.hypot(mouseX - this.x, mouseY - this.y);
+                if (dist < 100) {
+                    this.size = this.baseSize * 2;
+                } else {
+                    this.size = this.baseSize;
+                }
+
+                this.draw();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            let colors = ['#8ec5fc', '#e0c3fc', '#ffffff', '#b272f3'];
+            for (let i = 0; i < 100; i++) {
+                let x = Math.random() * width;
+                let y = Math.random() * height;
+                let dx = (Math.random() - 0.5) * 1.5;
+                let dy = (Math.random() - 0.5) * 1.5;
+                let size = Math.random() * 2 + 0.5;
+                let color = colors[Math.floor(Math.random() * colors.length)];
+                particles.push(new Particle(x, y, dx, dy, size, color));
+            }
+        }
+
+        let mouseX = -100;
+        let mouseY = -100;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.x;
+            mouseY = e.y;
+        });
+
+        window.addEventListener('resize', resize);
+
+        function burst() {
+            for (let i = 0; i < 30; i++) {
+                let dx = (Math.random() - 0.5) * 10;
+                let dy = (Math.random() - 0.5) * 10;
+                let color = '#fff';
+                particles.push(new Particle(mouseX > 0 ? mouseX : width/2, mouseY > 0 ? mouseY : height/2, dx, dy, Math.random() * 3 + 1, color));
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, width, height);
+            
+            // Connect particles
+            for(let i=0; i<particles.length; i++){
+                for(let j=i+1; j<particles.length; j++){
+                    let dist = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+                    if(dist < 120){
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(224, 195, 252, ${1 - dist/120})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                        ctx.shadowBlur = 0; // Disable shadow for lines for performance
+                    }
+                }
+            }
+
+            particles.forEach(p => p.update());
+        }
+
+        resize();
+        animate();
+    </script>
+</body>
+</html>
